@@ -2,7 +2,7 @@
   "name": "apex-gp",
   "private": true,
   "version": "1.0.0",
-  "description": "APEX GP (low-poly formula racing) and GUST CREW (co-op physics raft game): browser games built with three.js",
+  "description": "APEX GP (low-poly formula racing), GUST CREW (co-op physics raft game) and CAT VS. MOUSE (3D chase game): browser games built with three.js",
   "type": "module",
   "engines": {
     "node": ">=22"

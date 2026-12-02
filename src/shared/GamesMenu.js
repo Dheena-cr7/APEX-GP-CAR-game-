@@ -1,5 +1,5 @@
 // Shared "Games" side menu: a small button that opens a drawer listing every
-// game on the site, so players can switch between APEX GP and GUST CREW.
+// game on the site, so players can switch between APEX GP, GUST CREW and CAT VS. MOUSE.
 // Both pages mount it; `isAllowed()` hides the button during gameplay so it
 // never covers a HUD.
 
@@ -11,19 +11,26 @@ const GAMES = [
     title: 'APEX GP',
     tag: 'Racing · Drift · 1–6 players',
     blurb: 'Low-poly formula racing with nitro drifts, a campaign and online races.',
-    href: { apex: './', gust: '../' },
+    href: { apex: './', gust: '../', catmouse: '../' },
   },
   {
     id: 'gust',
     title: 'GUST CREW',
     tag: 'Co-op raft · Physics · 1–4 players',
     blurb: 'Blast your raft down wild rivers together. Where you stand decides where it turns.',
-    href: { apex: './gust/', gust: './' },
+    href: { apex: './gust/', gust: './', catmouse: '../gust/' },
+  },
+  {
+    id: 'catmouse',
+    title: 'CAT VS. MOUSE',
+    tag: 'Chase · Hide · 1–4 players',
+    blurb: 'Three mice sneak food home while one cat hunts them, in a house or a college canteen.',
+    href: { apex: './catmouse/', gust: '../catmouse/', catmouse: './' },
   },
 ];
 
 /**
- * @param {{ current: 'apex'|'gust', isAllowed?: () => boolean, onOpen?: () => void, onClose?: () => void }} opts
+ * @param {{ current: 'apex'|'gust'|'catmouse', isAllowed?: () => boolean, onOpen?: () => void, onClose?: () => void }} opts
  */
 export function mountGamesMenu({ current, isAllowed = () => true, onOpen, onClose } = {}) {
   const root = document.createElement('div');

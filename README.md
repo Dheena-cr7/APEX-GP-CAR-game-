@@ -6,12 +6,13 @@
 - 60 FPS at 1920×1080 on an Intel UHD integrated GPU, 120 draw calls max with a full grid (see [Performance](#performance)).
 - Every phase was gated by an automated, deterministic test run (`npm run verify`). See [Testing](#testing).
 
-## Two games, one site
+## Three games, one site
 
-This repository hosts two browser games that share one deployment and a **Games** side menu (top-left button on every menu screen) for switching between them:
+This repository hosts three browser games that share one deployment and a **Games** side menu (top-left button on every menu screen) for switching between them:
 
 - **APEX GP** at `/` (this README).
 - **GUST CREW** at `/gust/`: a co-op physics raft game for 1–4 players (solo with bots, local co-op, or online). See [docs/GUST_CREW.md](docs/GUST_CREW.md).
+- **CAT VS. MOUSE** at `/catmouse/`: a 3D cat-and-mouse chase for 1–4 players (1 cat, 3 mice) on two maps, the House and the College Canteen, with bots. See [docs/CAT_VS_MOUSE.md](docs/CAT_VS_MOUSE.md).
 
 The menu lives in `src/shared/GamesMenu.js`; add a new game to its `GAMES` list and as an extra `input` in `vite.config.js`.
 

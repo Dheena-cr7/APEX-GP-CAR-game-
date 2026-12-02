@@ -9,6 +9,7 @@
   --gm-accent: #ffcc33;
   --gm-apex: #f85149;
   --gm-gust: #2ec4d6;
+  --gm-catmouse: #ffb51f;
   --gm-font: 'Fredoka', 'Nunito', 'Segoe UI', system-ui, sans-serif;
   font-family: var(--gm-font);
 }
@@ -106,6 +107,7 @@
 .gm-card.is-current { border-color: rgba(255, 255, 255, 0.28); }
 .gm-card-apex:hover, .gm-card-apex:focus-visible { border-color: var(--gm-apex); }
 .gm-card-gust:hover, .gm-card-gust:focus-visible { border-color: var(--gm-gust); }
+.gm-card-catmouse:hover, .gm-card-catmouse:focus-visible { border-color: var(--gm-catmouse); }
 
 .gm-thumb { position: relative; width: 76px; height: 76px; border-radius: 10px; overflow: hidden; }
 .gm-thumb-apex {
@@ -161,6 +163,39 @@
   border-radius: 50%;
   background: #ff7a5c;
   box-shadow: 13px 2px 0 -2px #ffd23f, -9px 3px 0 -3px #4fd1c5;
+}
+
+/* CAT VS. MOUSE: a cheese wedge on a warm floor, with a mouse hole in the skirting board */
+.gm-thumb-catmouse {
+  background:
+    radial-gradient(ellipse 15px 17px at 62px 41px, #2b1a0e 0 98%, transparent 100%),
+    linear-gradient(180deg, #f6e2bd 0 56%, #c98f55 56% 60%, #a8703e 60% 100%);
+}
+.gm-thumb-catmouse::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 40px;
+  height: 26px;
+  background:
+    radial-gradient(circle at 30% 62%, #e9a514 0 3px, transparent 3.5px),
+    radial-gradient(circle at 58% 70%, #e9a514 0 4px, transparent 4.5px),
+    radial-gradient(circle at 74% 42%, #e9a514 0 2.5px, transparent 3px),
+    #ffd24a;
+  clip-path: polygon(0 100%, 100% 100%, 100% 30%);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+}
+.gm-thumb-catmouse::after {
+  content: '';
+  position: absolute;
+  left: 53px;
+  top: 26px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffb51f;
+  box-shadow: 11px 0 0 #ffb51f;
 }
 
 .gm-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
