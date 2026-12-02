@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#2b1a0e" />
   <title>CAT VS. MOUSE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧀</text></svg>" />
-  <script type="module" crossorigin src="../assets/catmouse-DjwIG3Pv.js"></script>
+  <script type="module" crossorigin src="../assets/catmouse-D2L-mpQ3.js"></script>
   <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-XKyaHtl9.js">
-  <link rel="modulepreload" crossorigin href="../assets/GamesMenu-BaRJmoKr.js">
+  <link rel="modulepreload" crossorigin href="../assets/GamesMenu-OwtLac-N.js">
   <link rel="modulepreload" crossorigin href="../assets/three-NwJrUxdt.js">
   <link rel="stylesheet" crossorigin href="../assets/GamesMenu-QM7eXxQR.css">
   <link rel="stylesheet" crossorigin href="../assets/catmouse-BtiGkBR2.css">
@@ -86,7 +86,8 @@
     <div class="panel">
       <h2>Online Multiplayer</h2>
       <label>Your name <input id="mpName" maxlength="16" autocomplete="off" /></label>
-      <label>Server <input id="mpServer" autocomplete="off" spellcheck="false" /></label>
+      <div class="opt"><span>Play over</span><div class="seg" data-key="netMode"><button data-v="internet" class="on">🌍 Internet</button><button data-v="server">🖥 Game server</button></div></div>
+      <label id="mpServerRow" class="hidden">Server <input id="mpServer" autocomplete="off" spellcheck="false" /></label>
       <button id="mpCreate" class="big">Create Room</button>
       <div class="joinrow"><input id="mpCode" placeholder="CODE" maxlength="4" autocomplete="off" spellcheck="false" /><button id="mpJoin">Join Room</button></div>
       <p class="note" id="mpStatus">Needs the game server running on your computer or network: <b>npm run server</b> (see README).</p>
