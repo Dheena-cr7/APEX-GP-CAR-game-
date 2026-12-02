@@ -12,7 +12,7 @@ This repository hosts three browser games that share one deployment and a **Game
 
 - **APEX GP** at `/` (this README).
 - **GUST CREW** at `/gust/`: a co-op physics raft game for 1–4 players (solo with bots, local co-op, or online). See [docs/GUST_CREW.md](docs/GUST_CREW.md).
-- **CAT VS. MOUSE** at `/catmouse/`: a 3D cat-and-mouse chase for 1–4 players (1 cat, 3 mice) on two maps, the House and the College Canteen, with bots. See [docs/CAT_VS_MOUSE.md](docs/CAT_VS_MOUSE.md).
+- **CAT VS. MOUSE** at `/catmouse/`: a 3D cat-and-mouse chase for 1–4 players (1 cat, 3 mice) on two maps, the House and the College Canteen, with bots or online with a room code (no server, like APEX GP). See [docs/CAT_VS_MOUSE.md](docs/CAT_VS_MOUSE.md).
 
 The menu lives in `src/shared/GamesMenu.js`; add a new game to its `GAMES` list and as an extra `input` in `vite.config.js`.
 

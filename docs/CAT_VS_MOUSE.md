@@ -7,7 +7,7 @@ A cozy, chaotic 3D cat-and-mouse chase for the browser, and the third game on th
 - **Play vs Bots:** choose Mouse, Cat or Random, a match length (15 / 5 / 2 min) and a bot skill (Easy / Normal / Hard). The other three players are bots.
 - **Explore:** free roam on the chosen map with no rules. Press **C** to swap between mouse and cat.
 - **Map:** pick **House** or **College Canteen** at the top of the main menu (remembered on the device).
-- **Online rooms:** 4 players with a 4-letter room code. They need the Cat vs Mouse game server (see below); the GitHub Pages site has no server of its own.
+- **Online rooms (no server, like APEX GP):** open **Online Multiplayer**, keep **🌍 Internet**, press **Create Room** and share the 4-letter code. Friends join from anywhere (any Wi-Fi or mobile data, in a browser or the Android app). Everyone presses **Ready**, or the host starts early with bots. The host's game runs the match, so keep it open.
 
 **Mice win** when the team brings 30 pieces of food home. **The cat wins** when all three mice are caged at the same time, or when time runs out.
 
@@ -37,4 +37,5 @@ A cozy, chaotic 3D cat-and-mouse chase for the browser, and the third game on th
 - `catmouse/index.html` (page) and `src/catmouse/` (the game). `src/catmouse/main.js` mounts the shared Games menu on its main menu only, so the button never covers the match HUD.
 - `src/catmouse/maps/` holds both maps: `house.js` and `canteen/` (layout, 3D build, food models, bot navigation, minimap).
 - `src/catmouse/characters/`: the mouse and the cat (`catModel.js` builds the skinned cat).
-- Online rooms use a WebSocket game server (Node + `ws`), kept in the standalone Cat vs Mouse project. Start it with `npm run server` there and type its address on the multiplayer screen.
+- Online rooms work like APEX GP's: PeerJS data channels through the free public broker. The room creator's game runs the room and the match rules (`src/catmouse/game/room.js`); friends connect to it (`net/peerNet.js`, `net/peerTransport.js`). Room ids use the prefix `catvsmouse-v1-`, so they never mix with APEX GP rooms. The same TURN variables (`VITE_TURN_URLS`, `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL`) help on strict networks.
+- **🖥 Game server** is still offered for LAN play with the standalone project's `npm run server`. An https page can't reach a plain `ws://` LAN server, so on this site use **Internet**.

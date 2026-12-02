@@ -14,6 +14,7 @@ import { Match } from './game/match.js';
 import { MouseBot, CatBot } from './game/bots.js';
 import { Particles, Sfx } from './game/fx.js';
 import { NetClient } from './net/netClient.js';
+import { PeerNet } from './net/peerNet.js';
 import { glueTrapMesh, oilPuddleMesh, alertMarker } from './game/items.js';
 import { ThrowFx } from './game/throwfx.js';
 import { reachableTops } from './game/throw.js';
@@ -655,22 +656,49 @@ function minimapExtras() {
 }
 
 // ───────────── Online multiplayer ─────────────
-const net = new NetClient();
+// Two ways to play online, same messages either way:
+//  • Internet (default, like APEX GP): the host's browser / app runs the room; friends join with the code
+//    from anywhere. No server. (src/net/peerNet.js)
+//  • Game server: the optional Node server on a computer (LAN play, npm run server). (src/net/netClient.js)
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } } };
+const levelCache = {};
+/** A map's level data for a room this device hosts (built on first use, hidden until shown). */
+function levelFor(id) {
+  if (!MAPS[id]) id = 'house';
+  if (levelCache[id]) return levelCache[id];
+  const e = mapEntries[id] ||= buildMapEntry(id, { scene, renderer, isTouch });
+  if (e !== curMap) { e.root.visible = false; e.lights.forEach(l => (l.visible = false)); }
+  return (levelCache[id] = { map: e.map, world: e.world, navMouse: e.navMouse, navCat: e.navCat,
+    counters: e.world.deliveryCounters.map(c => (c.y != null ? { x: c.x, z: c.z, y: c.y } : { x: c.x, z: c.z })) });
+}
+const netHandlers = {};
+const netQuery = new URLSearchParams(location.search), localRooms = netQuery.get('net') === 'local';
+// ?net=local: same-browser rooms (tests / two tabs); &teleport=1 additionally lets tests move players instantly
+const wsNet = new NetClient(), peerNet = new PeerNet({ getLevel: levelFor, mapIds: Object.keys(MAPS), local: localRooms, allowTeleport: localRooms && netQuery.get('teleport') === '1' });
+wsNet.handlers = netHandlers; peerNet.handlers = netHandlers;
+let netMode = store.get('cvm-netmode') === 'server' ? 'server' : 'internet';
+const net = {
+  on(t, fn) { netHandlers[t] = fn; return this; },
+  send(m) { (netMode === 'internet' ? peerNet : wsNet).send(m); },
+  get connected() { return (netMode === 'internet' ? peerNet : wsNet).connected; },
+  get mode() { return netMode; },
+  close() { peerNet.close(); wsNet.close(); },
+};
 let myId = null, roomInfo = null, myTp = 0, sendAcc = 0, lastHold = false, lastEscape = false, netPhase = null;
 // predictions that run on the real clock (a slow frame rate must never stretch them): our own smash, our own whiff
 let localStunUntil = 0, localCdUntil = 0;
 const untilLeft = t => Math.max(0, (t - performance.now()) / 1000);
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } } };
 const byId = id => match?.agents.find(a => a.id === id);
 
 function setStatus(id, text, err = false) { $(id).textContent = text; $(id).classList.toggle('err', err); }
 
 async function ensureConnected() {
+  if (netMode === 'internet') return true;            // the peer connection is made by Create / Join
   if (net.connected) return true;
   const url = NetClient.normalize($('mpServer').value);
   if (!url) { setStatus('mpStatus', 'Type the server address first (shown by the game server on its computer).', true); return false; }
   setStatus('mpStatus', 'Connecting to ' + url + ' …');
-  try { await net.connect(url); setStatus('mpStatus', 'Connected!'); store.set('cvm-server', $('mpServer').value.trim()); return true; }
+  try { await wsNet.connect(url); setStatus('mpStatus', 'Connected!'); store.set('cvm-server', $('mpServer').value.trim()); return true; }
   catch { setStatus('mpStatus', NetClient.inApp() ? `Could not reach ${url}. Is the game server running, and is this phone on the same Wi-Fi? (npm run server)` : `Could not reach ${url}. Is the game server running? (npm run server)`, true); return false; }
 }
 function playerName() { const n = $('mpName').value.trim() || 'Player'; store.set('cvm-name', n); return n; }
@@ -734,6 +762,20 @@ if (NetClient.staticHost()) {            // e.g. GitHub Pages: the page is stati
   $('mpServer').placeholder = 'e.g. 192.168.1.5';
   $('mpStatus').innerHTML = 'Start the game server on a computer (<b>npm run server</b>) and type the address it shows, e.g. <b>192.168.1.5</b>. Phones must be on the same Wi-Fi — or use an online server address.';
 }
+const NOTE_INTERNET = 'Create a room and share the 4-letter code. Friends join from anywhere (any Wi-Fi or mobile data), no server needed. Keep the game open while you host.';
+function applyNetMode() {
+  document.querySelectorAll('.seg[data-key="netMode"] button').forEach(b => b.classList.toggle('on', b.dataset.v === netMode));
+  show('mpServerRow', netMode === 'server');
+  if (netMode === 'internet') setStatus('mpStatus', NOTE_INTERNET);
+  else $('mpStatus').innerHTML = serverNote;
+}
+const serverNote = $('mpStatus').innerHTML;
+document.querySelectorAll('.seg[data-key="netMode"]').forEach(seg => seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === netMode) return applyNetMode();
+  net.close(); netMode = b.dataset.v; store.set('cvm-netmode', netMode); applyNetMode();
+}));
+applyNetMode();
+net.on('status', m => setStatus('mpStatus', m.msg, m.err));
 $('mpCreate').onclick = async () => { if (await ensureConnected()) { wantRoomMap = mapChoice; net.send({ t: 'create', name: playerName() }); } };
 $('mpJoin').onclick = async () => {
   const code = $('mpCode').value.trim().toUpperCase();
@@ -757,11 +799,12 @@ net.on('start', m => { useMap(MAPS[m.map] ? m.map : 'house'); startOnline(m); })
 net.on('snap', m => applySnapshot(m));
 net.on('ev', m => onNetEvent(m));
 net.on('correct', m => { player.teleport(m.x, m.z, player.facing, m.y); myTp = m.tp; });
-net.on('close', () => {
+net.on('close', m => {
   const wasPlaying = mode === 'online';
   roomInfo = null;
-  if (wasPlaying) { toMenu(); alertToast('Disconnected from the game server.'); }
-  else { show('lobby', false); setStatus('mpStatus', 'Disconnected from the server.', true); }
+  const why = (m && m.reason) || (wasPlaying ? 'Disconnected from the game server.' : 'Disconnected from the server.');
+  if (wasPlaying) { toMenu(); alertToast(why); }
+  else { show('lobby', false); show('mp', true); setStatus('mpStatus', why, true); }
 });
 
 function startOnline(m) {
@@ -970,6 +1013,7 @@ $('btnMulti').onclick = () => { sfx.unlock(); show('mp'); };
 // say so plainly instead of letting Create / Join fail. Play vs Bots and Explore work fully there.
 if (window.__CVM_OFFLINE) {
   for (const id of ['mpCreate', 'mpJoin']) $(id).disabled = true;
+  document.querySelectorAll('.seg[data-key="netMode"] button').forEach(b => (b.disabled = true));
   $('mpStatus').innerHTML = 'Online rooms can\'t connect from this web page (it isn\'t allowed to reach game servers). <b>Play vs Bots</b> and <b>Explore</b> work fully here. For online play use the Android app or run <b>npm run server</b> (see README).';
 }
 document.querySelectorAll('.back').forEach(b => (b.onclick = () => { ['settings', 'how', 'setup', 'mp'].forEach(id => show(id, false)); }));

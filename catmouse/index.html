@@ -81,7 +81,8 @@
     <div class="panel">
       <h2>Online Multiplayer</h2>
       <label>Your name <input id="mpName" maxlength="16" autocomplete="off" /></label>
-      <label>Server <input id="mpServer" autocomplete="off" spellcheck="false" /></label>
+      <div class="opt"><span>Play over</span><div class="seg" data-key="netMode"><button data-v="internet" class="on">🌍 Internet</button><button data-v="server">🖥 Game server</button></div></div>
+      <label id="mpServerRow" class="hidden">Server <input id="mpServer" autocomplete="off" spellcheck="false" /></label>
       <button id="mpCreate" class="big">Create Room</button>
       <div class="joinrow"><input id="mpCode" placeholder="CODE" maxlength="4" autocomplete="off" spellcheck="false" /><button id="mpJoin">Join Room</button></div>
       <p class="note" id="mpStatus">Needs the game server running on your computer or network: <b>npm run server</b> (see README).</p>
