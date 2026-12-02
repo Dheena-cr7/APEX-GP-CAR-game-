@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="CAT VS. MOUSE: a cozy, chaotic 3D cat-and-mouse chase in the browser. Two maps, bots, online rooms." />
+  <meta name="theme-color" content="#2b1a0e" />
+  <title>CAT VS. MOUSE</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧀</text></svg>" />
+  <script type="module" crossorigin src="../assets/catmouse-DjwIG3Pv.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-XKyaHtl9.js">
+  <link rel="modulepreload" crossorigin href="../assets/GamesMenu-BaRJmoKr.js">
+  <link rel="modulepreload" crossorigin href="../assets/three-NwJrUxdt.js">
+  <link rel="stylesheet" crossorigin href="../assets/GamesMenu-QM7eXxQR.css">
+  <link rel="stylesheet" crossorigin href="../assets/catmouse-BtiGkBR2.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden">
+    <div id="roleBadge"></div>
+    <div id="roomName"></div>
+    <div id="minimapWrap"><canvas id="minimap" width="220" height="220"></canvas></div>
+    <div id="hint">
+      <b>WASD</b> move · <b>Mouse</b> look · <b>Shift</b> run · <b>Ctrl/Q</b> sneak · <b>Space</b> jump · <b>E</b> grab / catch / hold to rescue · <b>M</b> map · <b>Esc</b> pause
+    </div>
+    <div id="crumb"></div>
+    <div id="matchHud" class="hidden">
+      <div id="timerBox"><div id="timer">15:00</div><div id="teamScore">0/30 CHEESE</div><div id="teamBar"><i></i></div></div>
+      <div id="mouseList"></div>
+      <div id="personal"></div>
+    </div>
+    <div id="prompt"></div>
+    <div id="rescueBar" class="hidden"><i></i><span>Rescuing… keep holding E</span></div>
+    <div id="escapeBar" class="hidden"><i></i><span></span></div>
+    <div id="toasts"></div>
+    <div id="bigMsg"></div>
+    <!-- touch controls (shown on touch devices) -->
+    <div id="touch">
+      <div id="stick"><div id="knob"></div></div>
+      <div class="tbtn" id="btnRun">RUN</div>
+      <div class="tbtn" id="btnSneak">SNEAK</div>
+      <div class="tbtn" id="btnJump">JUMP</div>
+      <div class="tbtn" id="btnUse">E</div>
+      <div class="tbtn" id="btnSwap">CAT/<br/>MOUSE</div>
+      <div class="tbtn hidden" id="btnItem">ITEM</div>
+      <div class="tbtn hidden" id="throwPad"><div id="throwKnob"></div></div>
+      <div class="tbtn hidden" id="btnThrow">THROW</div>
+      <div class="tbtn" id="btnPause">❚❚</div>
+    </div>
+  </div>
+
+  <!-- Main menu -->
+  <div id="menu" class="screen">
+    <div class="logo">
+      <span class="cat">CAT</span><span class="vs">vs.</span><span class="mouse">MOUSE</span>
+      <div class="tagline">a cozy chaotic chase through a tiny house</div>
+    </div>
+    <div class="buttons">
+      <div class="mapPick"><span>Map</span><div class="seg" data-key="map"><button data-v="house" class="on">🏠 House</button><button data-v="canteen">🍔 <span class="long">College </span>Canteen</button></div></div>
+      <button id="btnMatch" class="big">▶ Play vs Bots</button>
+      <button id="btnPlay">Explore the House</button>
+      <button id="btnMulti">Online Multiplayer</button>
+      <button id="btnSettings">Settings</button>
+      <button id="btnHow">How to Play</button>
+    </div>
+    <div class="footer">Prototype · Stage 1–8 build · local match vs bots</div>
+  </div>
+
+  <!-- Match setup (local test mode) -->
+  <div id="setup" class="screen hidden">
+    <div class="panel">
+      <h2>Local Match</h2>
+      <p class="note">You play one role; bots play the others. Bots are AI, not real players. Online multiplayer comes in Stage 9.</p>
+      <div class="opt"><span>Map</span><div class="seg" data-key="map"><button data-v="house" class="on">🏠 House</button><button data-v="canteen">🍔 Canteen</button></div></div>
+      <div class="opt"><span>Play as</span><div class="seg" data-key="role"><button data-v="mouse" class="on">🐭 Mouse</button><button data-v="cat">🐱 Cat</button><button data-v="random">🎲 Random</button></div></div>
+      <div class="opt"><span>Match length</span><div class="seg" data-key="minutes"><button data-v="15" class="on">15 min</button><button data-v="5">5 min</button><button data-v="2">2 min</button></div></div>
+      <div class="opt"><span>Bot skill</span><div class="seg" data-key="skill"><button data-v="easy">Easy</button><button data-v="normal" class="on">Normal</button><button data-v="hard">Hard</button></div></div>
+      <div class="row2"><button class="back">Back</button><button id="btnStartMatch" class="big">Start!</button></div>
+    </div>
+  </div>
+
+  <!-- Multiplayer: connect -->
+  <div id="mp" class="screen hidden">
+    <div class="panel">
+      <h2>Online Multiplayer</h2>
+      <label>Your name <input id="mpName" maxlength="16" autocomplete="off" /></label>
+      <label>Server <input id="mpServer" autocomplete="off" spellcheck="false" /></label>
+      <button id="mpCreate" class="big">Create Room</button>
+      <div class="joinrow"><input id="mpCode" placeholder="CODE" maxlength="4" autocomplete="off" spellcheck="false" /><button id="mpJoin">Join Room</button></div>
+      <p class="note" id="mpStatus">Needs the game server running on your computer or network: <b>npm run server</b> (see README).</p>
+      <button class="back">Back</button>
+    </div>
+  </div>
+
+  <!-- Multiplayer: lobby -->
+  <div id="lobby" class="screen hidden">
+    <div class="panel">
+      <h2>Room <span id="lobbyCode" class="code">----</span></h2>
+      <p class="note">Share this code with 3 friends. The match starts when all 4 players are ready. Roles are random: 1 cat, 3 mice.</p>
+      <div id="slots"></div>
+      <div class="opt" id="lobbyMapRow"><span>Map</span><div class="seg" data-key="lobbyMap"><button data-v="house" class="on">🏠 House</button><button data-v="canteen">🍔 College Canteen</button></div></div>
+      <div class="row2"><button id="lobbyLeave">Leave</button><button id="lobbyReady" class="big">Ready</button></div>
+      <button id="lobbyBots" class="hidden">Host: start now and fill empty slots with bots</button>
+      <p class="note" id="lobbyStatus"></p>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="screen hidden">
+    <div class="panel">
+      <h2 id="resultTitle">MICE WIN!</h2>
+      <p id="resultSub"></p>
+      <table class="scores"><thead><tr><th>Mouse</th><th>Cheese</th><th>Caught</th><th>Rescues</th></tr></thead><tbody id="resultScores"></tbody></table>
+      <div class="row2"><button id="btnToLobby">Main Menu</button><button id="btnAgain" class="big">Play Again</button></div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="screen hidden">
+    <h2>Paused</h2>
+    <div class="buttons">
+      <button id="btnResume" class="big">Resume</button>
+      <button id="btnPauseSettings">Settings</button>
+      <button id="btnToMenu">Main Menu</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings" class="screen hidden">
+    <div class="panel">
+      <h2>Settings</h2>
+      <label>Mouse sensitivity <input type="range" id="setSens" min="0.3" max="2.5" step="0.1" value="1" /></label>
+      <label><input type="checkbox" id="setInvert" /> Invert camera Y</label>
+      <div class="opt"><span>Graphics</span><div class="seg" id="setQuality"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high" class="on">High</button></div></div>
+      <label><input type="checkbox" id="setAutoQ" checked /> Lower graphics automatically if the game runs slowly</label>
+      <label>Sound effects <input type="range" id="setSfx" min="0" max="1" step="0.05" value="0.6" /></label>
+      <label>Music <input type="range" id="setMusic" min="0" max="1" step="0.05" value="0.35" /></label>
+      <label><input type="checkbox" id="setFps" /> Show FPS</label>
+      <button class="back">Back</button>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div id="how" class="screen hidden">
+    <div class="panel wide">
+      <h2>How to Play</h2>
+      <div class="cols">
+        <div>
+          <h3>🐭 Mice (3 players)</h3>
+          <p>There are exactly <b>30</b> pieces of cheese in the house (kitchen, dining room, living room, hallway), most of them up on furniture. They never come back once taken. Together the team must bring all <b>30</b> home to the <b>Mouse Base</b> — one shared counter.</p>
+          <p>Caught mice go to jail. A teammate can rescue them by holding <b>E</b> for 3 seconds.</p>
+          <p>🛢️ <b>F</b> pours your one bottle of oil behind you — the cat slips on it for 2 s. Stuck in a glue trap? Hold <b>E</b> for 20 s without letting go. Sprinting head-first into furniture knocks you silly for 2 s!</p>
+          <h3>🐱 Cat (1 player)</h3>
+          <p>Guard the cheese, chase the mice, and stop them bringing 30 home before the 15-minute timer runs out. 🪤 <b>F</b> puts down one of your 2 glue traps. After every catch you need 10 s before you can catch again.</p>
+        </div>
+        <div>
+          <h3>Three routes to the base</h3>
+          <p><span class="dot" style="background:#e0533d"></span><b>A — Hallway:</b> short, open and dangerous.</p>
+          <p><span class="dot" style="background:#f2b631"></span><b>B — Living Room:</b> sneak under the sofa, coffee table and armchair.</p>
+          <p><span class="dot" style="background:#4d8fd6"></span><b>C — Wall Tunnels:</b> long but safe — the cat can't fit. Holes behind the fridge, in the dining room and in the bathroom.</p>
+          <h3>🍔 College Canteen map</h3>
+          <p>Pick the map on the main menu (or the host picks it in the room). Food — burgers, pizza slices, bread, sandwiches, samosas, donuts — waits on the four shop counters, kitchen shelves, fridges, tables and the balcony. Mice start in the <b>Mouse Basement</b> under the hall: slip through the <b>arched holes</b> in the shop counters (or two hidden holes in the walls), run down the hidden steps and follow the <b>tunnels</b> home. The cat is too big for the holes.</p>
+          <h3>Controls</h3>
+          <p><b>WASD</b> move · <b>Mouse</b> camera · <b>Shift</b> run · <b>Ctrl/Q</b> sneak (slow, silent, harder for the cat to spot) · <b>Space</b> jump · <b>E</b> interact · <b>F</b> use item (oil / glue trap) · <b>C</b> switch Cat/Mouse (test mode) · <b>M</b> toggle map</p>
+        </div>
+      </div>
+      <p class="note">Cat: press <b>E</b> or click to pounce when a mouse is in front of you. Mice hiding under low furniture (sofa, bathtub, coffee table, armchair, chairs) cannot be caught. Online multiplayer arrives in Stage 9.</p>
+      <button class="back">Back</button>
+    </div>
+  </div>
+
+  <div id="rotateLock"><div><span class="ph">📱</span><br/>Turn your phone sideways to play<br/><small style="font-size:14px;font-weight:bold;opacity:.7">Cat vs Mouse is played in landscape</small></div></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="fps" class="hidden"></div>
+  <div id="loading">Building the house…</div>
+  <script>try { if (localStorage.getItem('cvm-map') === 'canteen') document.getElementById('loading').textContent = 'Building the canteen…'; } catch (e) {}</script>
+</body>
+</html>
