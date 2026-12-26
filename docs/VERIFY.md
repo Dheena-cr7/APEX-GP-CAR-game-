@@ -1,5 +1,17 @@
 # Verification
 
+## Reproduce the checks
+
+From the repository root with Node.js 22 installed, run the following commands.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run verify
+```
+
+Check `verify-shots/report.json` for the results of your run.
+
 `npm run verify` runs every section below headless on the real GPU, under a paused fake clock (exact 16 ms frames) with seeded `Math.random`. It writes screenshots and `report.json` (per-frame samples, events, memory snapshots) to `verify-shots/`. A section can be run alone with `node scripts/verify.mjs --only=<section>`: `physics, styleguide, menus, lap, rules, garage, circuits, ai, systems, memory, debugview`.
 
 The autopilot (`scripts/verify-autopilot.js`) runs inside the page, reads the car through `window.__apex`, and drives by dispatching key events. On **every frame** it checks:
